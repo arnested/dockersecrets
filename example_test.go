@@ -9,10 +9,6 @@ import (
 	"arnested.dk/go/dockersecrets"
 )
 
-// This example has no output comment, so "go test" compiles it but does not run
-// it. If it ran, it would read a real secret from the computer.
-//
-//nolint:testableexamples // See above.
 func ExampleRead() {
 	password, err := dockersecrets.Read("db_password")
 	if errors.Is(err, fs.ErrNotExist) {
@@ -26,7 +22,8 @@ func ExampleRead() {
 		return
 	}
 
-	fmt.Println(password) // [REDACTED]
+	fmt.Println(password)
+	// Output: [REDACTED]
 }
 
 func ExampleReadFS() {

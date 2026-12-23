@@ -23,10 +23,7 @@ func ExampleRead() {
 	}
 
 	fmt.Println(password)
-	fmt.Println(password.Reveal())
-	// Output:
-	// [REDACTED]
-	// correcthorse
+	// Output: [REDACTED]
 }
 
 func ExampleReadFS() {

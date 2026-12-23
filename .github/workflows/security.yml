@@ -39,6 +39,8 @@ jobs:
         uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
+          # The Go version in the runner cache can lack the latest security fixes.
+          check-latest: true
       - name: Run govulncheck
         uses: arnested/govulncheck-action@e2c23661c1a667765c914df2aab2245ceafcd4f5  # main, there are no tags
         with:

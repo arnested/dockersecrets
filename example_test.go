@@ -10,7 +10,7 @@ import (
 )
 
 func ExampleRead() {
-	password, err := dockersecrets.Read("example_password")
+	password, err := dockersecrets.Read("db_password")
 	if errors.Is(err, fs.ErrNotExist) {
 		// Not in Docker, so use a fallback.
 		password, err = dockersecrets.New("correcthorse"), nil
@@ -30,9 +30,9 @@ func ExampleRead() {
 }
 
 func ExampleReadFS() {
-	secrets := fstest.MapFS{"ms_password": {Data: []byte("correcthorse\n")}}
+	secrets := fstest.MapFS{"db_password": {Data: []byte("correcthorse\n")}}
 
-	password, err := dockersecrets.ReadFS(secrets, "ms_password")
+	password, err := dockersecrets.ReadFS(secrets, "db_password")
 	if err != nil {
 		fmt.Println(err)
 

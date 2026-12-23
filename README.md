@@ -15,7 +15,7 @@ go get arnested.dk/go/dockersecrets
 ```
 
 ```go
-password, err := dockersecrets.Read("ms_password")
+password, err := dockersecrets.Read("db_password")
 if err != nil {
     return err
 }
@@ -35,11 +35,11 @@ services:
   app:
     image: example
     secrets:
-      - ms_password
+      - db_password
 
 secrets:
-  ms_password:
-    file: ./ms_password
+  db_password:
+    file: ./db_password
 ```
 
 If the container does not run as root, make sure that its user can read the
@@ -52,9 +52,9 @@ variables. If you want a fallback, look for `fs.ErrNotExist`, and put the other
 value in a `Secret` with `New`:
 
 ```go
-password, err := dockersecrets.Read("ms_password")
+password, err := dockersecrets.Read("db_password")
 if errors.Is(err, fs.ErrNotExist) {
-    password, err = dockersecrets.New(os.Getenv("MS_PASSWORD")), nil
+    password, err = dockersecrets.New(os.Getenv("DB_PASSWORD")), nil
 }
 ```
 
@@ -77,7 +77,7 @@ With [urfave/cli](https://github.com/urfave/cli):
 cmd := &cli.Command{
     Name: "sync",
     Action: func(ctx context.Context, cmd *cli.Command) error {
-        password, err := dockersecrets.Read("ms_password")
+        password, err := dockersecrets.Read("db_password")
         if err != nil {
             return err
         }
@@ -93,7 +93,7 @@ With [Cobra](https://github.com/spf13/cobra):
 cmd := &cobra.Command{
     Use: "sync",
     RunE: func(cmd *cobra.Command, args []string) error {
-        password, err := dockersecrets.Read("ms_password")
+        password, err := dockersecrets.Read("db_password")
         if err != nil {
             return err
         }
@@ -110,8 +110,8 @@ the Docker secret:
 
 ```go
 &cli.StringFlag{
-    Name:    "ms-password",
-    Sources: cli.NewValueSourceChain(dockersecrets.Source("ms_password")),
+    Name:    "db-password",
+    Sources: cli.NewValueSourceChain(dockersecrets.Source("db_password")),
 }
 ```
 
@@ -127,9 +127,9 @@ This has some limits:
 `ReadFS` reads from a file system that you choose:
 
 ```go
-secrets := fstest.MapFS{"ms_password": {Data: []byte("correcthorse\n")}}
+secrets := fstest.MapFS{"db_password": {Data: []byte("correcthorse\n")}}
 
-password, err := dockersecrets.ReadFS(secrets, "ms_password")
+password, err := dockersecrets.ReadFS(secrets, "db_password")
 ```
 
 ## Limits

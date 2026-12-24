@@ -5,8 +5,18 @@
 A Go library that reads Docker secrets into a type that does not show the value
 when you print, log or encode it. It has no dependencies.
 
-Docker shows each secret to a container as a file in `/run/secrets`. The library
+Docker shows each secret to a container as a file in a directory. The library
 knows the location, reads the file, and removes the line ending at the end.
+
+| Container | Directory |
+| --- | --- |
+| Linux | `/run/secrets` |
+| Windows | `C:\ProgramData\Docker\secrets` |
+
+The constant `Dir` has the directory for the system that you build for.
+
+Docker Compose uses `C:\run\secrets` in Windows containers. If a secret is not
+in `Dir` on Windows, the library also looks there.
 
 ## Use the library
 
@@ -43,13 +53,14 @@ secrets:
 ```
 
 If the container does not run as root, make sure that its user can read the
-file.
+file. In a Windows container, only administrators and users with `system` access
+can read the secrets.
 
 ## Errors and fallbacks
 
-The library looks only in `/run/secrets`. It does not read environment
-variables. If you want a fallback, look for `fs.ErrNotExist`, and put the other
-value in a `Secret` with `New`:
+The library looks only in the directories of Docker. It does not read
+environment variables. If you want a fallback, look for `fs.ErrNotExist`, and
+put the other value in a `Secret` with `New`:
 
 ```go
 password, err := dockersecrets.Read("db_password")
@@ -62,7 +73,7 @@ if errors.Is(err, fs.ErrNotExist) {
 | --- | --- |
 | `fs.ErrNotExist` | There is no secret with this name |
 | `fs.ErrPermission` | The process cannot read the file |
-| `fs.ErrInvalid` | The name is not a valid path in `/run/secrets` |
+| `fs.ErrInvalid` | The name is not a valid path in the directory |
 | `dockersecrets.ErrEmpty` | The file is empty or has only line endings |
 
 ## Command-line packages
@@ -140,7 +151,12 @@ password, err := dockersecrets.ReadFS(secrets, "db_password")
   core dump can contain it.
 - A revealed value is an ordinary string. The library cannot protect copies of
   it.
-- The process can still read the file in `/run/secrets`.
+- The process can still read the file of the secret.
+- In a Windows container, Docker writes the secrets in clear text to the disk of
+  the container. It removes them when the container stops. Docker recommends
+  BitLocker on the host to encrypt them. See
+  [Windows support](https://docs.docker.com/engine/swarm/secrets/#windows-support)
+  in the Docker documentation.
 
 ## License
 

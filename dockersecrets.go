@@ -13,29 +13,30 @@
 //     it, so a core dump can contain it.
 //   - A revealed value is an ordinary string. The package cannot protect
 //     copies of it.
-//   - The process can still read the file in [Dir].
+//   - The process can still read the file of the secret.
+//   - In a Windows container, Docker writes the secrets in clear text to the
+//     disk of the container. It removes them when the container stops.
 package dockersecrets
 
 import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 )
-
-// Dir is the directory where Docker puts the secrets.
-const Dir = "/run/secrets"
 
 // ErrEmpty is returned when a secret has no content except line endings.
 var ErrEmpty = errors.New("the secret is empty")
 
 // Read reads the secret with the given name from [Dir].
 //
+// Docker Compose does not use [Dir] in Windows containers. If a secret is not
+// in [Dir] on Windows, Read also looks in C:\run\secrets.
+//
 // The error matches [fs.ErrNotExist] if there is no such secret,
 // [fs.ErrPermission] if the process cannot read it, [fs.ErrInvalid] if the
 // name is not a valid path in the directory, and [ErrEmpty] if it is empty.
 func Read(name string) (Secret, error) {
-	return ReadFS(os.DirFS(Dir), name)
+	return ReadFS(secretsFS(), name)
 }
 
 // ReadFS is like [Read], but it reads from fsys. Use it in tests, for example

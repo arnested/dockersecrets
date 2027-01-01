@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -98,8 +99,45 @@ func TestReadFSErrors(t *testing.T) {
 	}
 }
 
+// Docker can use symbolic links to files outside the directory, for example in
+// Windows containers.
+func TestReadFSSymlink(t *testing.T) {
+	t.Parallel()
+
+	target := filepath.Join(t.TempDir(), "target")
+
+	err := os.WriteFile(target, []byte("correcthorse"), 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	directory := t.TempDir()
+
+	err = os.Symlink(target, filepath.Join(directory, "password"))
+	if err != nil {
+		if runtime.GOOS == "windows" {
+			t.Skipf("Windows does not let all users make symbolic links: %v", err)
+		}
+
+		t.Fatal(err)
+	}
+
+	secret, err := dockersecrets.ReadFS(os.DirFS(directory), "password")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if secret.Reveal() != "correcthorse" {
+		t.Errorf("Reveal() = %q", secret.Reveal())
+	}
+}
+
 func TestReadFSPermission(t *testing.T) {
 	t.Parallel()
+
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows does not have Unix file modes")
+	}
 
 	if os.Getuid() == 0 {
 		t.Skip("root can read all files")

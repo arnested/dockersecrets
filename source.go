@@ -3,7 +3,6 @@ package dockersecrets
 import (
 	"fmt"
 	"io/fs"
-	"os"
 )
 
 // Source is the name of a Docker secret, for use as a source of a flag. It
@@ -20,10 +19,11 @@ import (
 //     value in the error if it cannot parse it.
 type Source string
 
-// Lookup reads the secret from [Dir] and returns the revealed value. It
-// returns false if it cannot read the secret or the secret is empty.
+// Lookup reads the secret from the same place as [Read] and returns the
+// revealed value. It returns false if it cannot read the secret or the secret
+// is empty.
 func (s Source) Lookup() (string, bool) {
-	return s.lookup(os.DirFS(Dir))
+	return s.lookup(secretsFS())
 }
 
 // String describes the source. It does not show the value.

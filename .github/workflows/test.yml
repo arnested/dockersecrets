@@ -36,3 +36,24 @@ jobs:
         uses: robherley/go-test-action@v1.1.0
         with:
           testArguments: -race -cover -covermode=atomic -coverprofile=coverage.txt ./...
+
+  test-windows:
+    name: Test on Windows with Go ${{ matrix.version }}
+    runs-on: windows-2025
+    needs: go-versions
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.go-versions.outputs.matrix) }}
+    env:
+      # Use the Go version of the matrix, also if go.mod asks for a newer one.
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Go ${{ matrix.version }}
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: ${{ matrix.version }}
+          check-latest: true
+      - name: Run go test
+        run: go test -v ./...
